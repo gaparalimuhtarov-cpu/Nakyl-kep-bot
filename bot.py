@@ -1,5 +1,7 @@
 import os
+import time
 import threading
+import requests
 from flask import Flask
 import telebot
 from telebot import types
@@ -16,6 +18,19 @@ def home():
 def run_web():
     port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
+
+def keep_alive_ping():
+    # Сервер толук ишке киргенче 30 секунд күтөт
+    time.sleep(30)
+    url = os.environ.get("RENDER_EXTERNAL_URL", "https://nakyl-kep-bot-1.onrender.com")
+    while True:
+        try:
+            res = requests.get(url, timeout=15)
+            print(f"Self-ping (5 min): Status {res.status_code}")
+        except Exception as e:
+            print("Self-ping катасы:", e)
+        # 5 мүнөт = 300 секунд
+        time.sleep(300)
 
 # 1. Билим жана китеп жөнүндө 20 макал
 BILIM_MAKALDAR = [
@@ -164,5 +179,7 @@ def handle_text(message):
 
 if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
+    threading.Thread(target=keep_alive_ping, daemon=True).start()
     print("Бот Render серверинде ишке кирди...")
     bot.infinity_polling(timeout=20, long_polling_timeout=20)
+    
