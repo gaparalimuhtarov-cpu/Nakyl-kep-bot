@@ -6,7 +6,7 @@ from flask import Flask
 import telebot
 from telebot import types
 
-TOKEN: str = os.environ.get("BOT_TOKEN", "9120155639:AAEg_NO2C5fRe7-b7XE38_-bqH_1jEitpK4")
+TOKEN: str = os.environ.get("BOT_TOKEN", "9120155639:AAHpdbplHCkYCg8uU86UL8yo3C9uxjUuLCA")
 bot: telebot.TeleBot = telebot.TeleBot(TOKEN)
 
 app: Flask = Flask(__name__)
@@ -255,5 +255,5 @@ def handle_text(message: types.Message) -> None:
 
 if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
-    print("Бот Render серверинде ишке кирди...")
+    print("Бот ишке кирди...")
     bot.infinity_polling(timeout=20, long_polling_timeout=20)
