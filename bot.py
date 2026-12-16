@@ -99,6 +99,16 @@ OKUIA_OKUIASY: str = (
     "*«мен кыйынчылыкка карабай аягына чыгара алат экенмин»* деген ишенимде экенин түшүндү."
 )
 
+# 5. "ТАРМАК" бөлүмү үчүн маалымат
+TARMAK_TEXT: str = (
+    "🌐 **ТАРМАК**\n\n"
+    "Билим KG — окуучуларга, студенттерге жана билимге умтулгандардын баарына "
+    "пайдалуу маалыматтарды, окуу материалдарын жана билим ресурстарын "
+    "жеткиликтүү кылууга багытталган платформа.\n\n"
+    "Сайт : https://bilimai.kg\n"
+    "Тиркеме: https://play.google.com/store/apps/details?id=com.adilbek.education"
+)
+
 GAME_CHOICES: list[str] = ["Таш", "Кайчы", "Кагаз"]
 
 user_bilim_index: Dict[int, int] = {}
@@ -113,9 +123,10 @@ def main_menu() -> types.ReplyKeyboardMarkup:
     btn3 = types.KeyboardButton("Мактоо")
     btn4 = types.KeyboardButton("Окуйм")
     btn5 = types.KeyboardButton("ОЙУН")
+    btn6 = types.KeyboardButton("ТАРМАК")
     markup.add(btn1, btn2)
     markup.add(btn3, btn4)
-    markup.add(btn5)
+    markup.add(btn5, btn6)
     return markup
 
 
@@ -177,15 +188,19 @@ def handle_text(message: types.Message) -> None:
             "• **Накыл сөз** — улуу инсандардын жана жашоо-турмуштун 15 накыл сөзүн сунуштайм.\n"
             "• **Мактоо** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
             "• **Окуйм** — таасирдүү окуяны окуп берем.\n"
-            "• **ОЙУН** — таш, кайчы, кагаз оюнун ойнойбуз.\n\n"
+            "• **ОЙУН** — таш, кайчы, кагаз оюнун ойнойбуз.\n"
+            "• **ТАРМАК** — Билим KG сайты жана Google Play тиркемеси тууралуу маалымат берем.\n\n"
             "🧭 **Кантип пайдалануу керек?**\n"
             "1. Төмөнкү баскычтардан **«НАКЫЛ КЕП»** бөлүмүн басып, **«Билим макал»** же **«Накыл сөз»** баскычын тандаңыз — ар басканда кийинки сөз чыгат.\n"
             "2. Башкы менюга кайтуу үчүн **«АРТКА»** баскычын басыңыз.\n"
             "3. Мактоо сөз алуу үчүн башкы менюдан **«Мактоо»**, ал эми окуя окуу үчүн **«Окуйм»** баскычын басыңыз.\n"
-            "4. Оюн ойноо үчүн башкы менюдан **«ОЙУН»** баскычын басыңыз.\n\n"
+            "4. Оюн ойноо үчүн башкы менюдан **«ОЙУН»**, ал эми сайт менен тиркемени табуу үчүн **«ТАРМАК»** баскычын басыңыз.\n\n"
             "Билим бот кызматыңызда 😇"
         )
         bot.send_message(chat_id, about_text, parse_mode="Markdown", reply_markup=main_menu())
+
+    elif text == "ТАРМАК":
+        bot.send_message(chat_id, TARMAK_TEXT, parse_mode="Markdown", reply_markup=main_menu())
 
     elif text == "НАКЫЛ КЕП":
         bot.send_message(
@@ -257,3 +272,4 @@ if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
     print("Бот ишке кирди...")
     bot.infinity_polling(timeout=20, long_polling_timeout=20)
+    
