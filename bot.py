@@ -1,24 +1,29 @@
 import os
+import random
 import threading
+from typing import Dict
 from flask import Flask
 import telebot
 from telebot import types
 
-TOKEN = os.environ.get("BOT_TOKEN", "9120155639:AAEg_NO2C5fRe7-b7XE38_-bqH_1jEitpK4")
-bot = telebot.TeleBot(TOKEN)
+TOKEN: str = os.environ.get("BOT_TOKEN", "9120155639:AAEg_NO2C5fRe7-b7XE38_-bqH_1jEitpK4")
+bot: telebot.TeleBot = telebot.TeleBot(TOKEN)
 
-app = Flask(__name__)
+app: Flask = Flask(__name__)
+
 
 @app.route("/")
-def home():
+def home() -> str:
     return "Bot is running!"
 
-def run_web():
-    port = int(os.environ.get("PORT", 10000))
+
+def run_web() -> None:
+    port: int = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
 
+
 # 1. Билим жана китеп жөнүндө 15 макал
-BILIM_MAKALDAR = [
+BILIM_MAKALDAR: list[str] = [
     "«Билим — түгөнбөс кенч.»",
     "«Билимдүүгө дүйнө жарык, билимсиздин күнү карып.»",
     "«Китеп — билим булагы, билим — өмүр чырагы.»",
@@ -33,11 +38,11 @@ BILIM_MAKALDAR = [
     "«Билим алуу — бешиктен кабырга чейин.»",
     "«Билимдүү өлсө да, аты өлбөйт.»",
     "«Окуунун эрте-кечи жок.»",
-    "«Билимдүүнүн сөзү — дары, билимсиздин сөзү — заар.»"
+    "«Билимдүүнүн сөзү — дары, билимсиздин сөзү — заар.»",
 ]
 
-# 2. Накыл сөздөр (15 даана — сүрөттөгү инсандардын сөздөрүн кошуп)
-TURMUSH_NAKYL_SOZDER = [
+# 2. Накыл сөздөр (15 даана)
+TURMUSH_NAKYL_SOZDER: list[str] = [
     "«Билимдүү жаштар — жаңы коомдун таянычы». — Абдыкадыр Орозбеков",
     "«Жаш кезде түн уйкусунан, күн тынымынан кечип, китепти жырткандар гана илимге жетет». — Жусуп Абдрахманов",
     "«Бул заман — окуу-билим заманасы, ишке кир, белиңди буу, бекем уста!» — Касым Тыныстанов",
@@ -52,20 +57,20 @@ TURMUSH_NAKYL_SOZDER = [
     "«Адамды сөзүнөн эмес, ишинен тааны.»",
     "«Кыйынчылык — алсызга тоскоол, күчтүүгө тепкич.»",
     "«Жөнөкөйлүк — улуулуктун белгиси.»",
-    "«Жашоо — кыска, аны маңыздуу жана жакшы иштер менен толтур.»"
+    "«Ар бир аракетке тең жана карама-каршы аракет бар.» — И. Ньютон",
 ]
 
 # 3. Мактоо сөздөр (5 түрдүү)
-MAKTOO_SOZDER = [
+MAKTOO_SOZDER: list[str] = [
     "«Сен абдан зээндүү жана эмгекчилсиң! Дайыма ушинтип алдыга умтула бер.» 🌟",
     "«Сенин аракетиң жана кызыгууң сөзсүз чоң ийгиликтерге жеткирет!» 👏",
     "«Билимге умтулган адам ар дайым бир кадам алдыда болот — азаматсың!» 🚀",
     "«Сендеги өжөрлүк жана максатка умтулуу чыныгы жеңиштин ачкычы!» 🏆",
-    "«Ар бир күнүң жаңы ачылыштарга жана жакшы жетишкендиктерге толсун, сен мыктысың!» ✨"
+    "«Ар бир күнүң жаңы ачылыштарга жана жакшы жетишкендиктерге толсун, сен мыктысың!» ✨",
 ]
 
 # 4. Таасирдүү окуя ("Окуйм" бөлүмү үчүн)
-OKUIA_OKUIASY = (
+OKUIA_OKUIASY: str = (
     "📖 **Тоо этегиндеги жарык**\n\n"
     "Алыскы тоо койнундагы чакан айылда Азамат аттуу бала жашачу. "
     "Айылдын тегерегин бийик, тик зоолор курчап турса да, Азаматтын кыялы ошол чокулардан да бийик эле. "
@@ -94,21 +99,27 @@ OKUIA_OKUIASY = (
     "*«мен кыйынчылыкка карабай аягына чыгара алат экенмин»* деген ишенимде экенин түшүндү."
 )
 
-user_bilim_index = {}
-user_turmush_index = {}
-user_maktoo_index = {}
+GAME_CHOICES: list[str] = ["Таш", "Кайчы", "Кагаз"]
 
-def main_menu():
+user_bilim_index: Dict[int, int] = {}
+user_turmush_index: Dict[int, int] = {}
+user_maktoo_index: Dict[int, int] = {}
+
+
+def main_menu() -> types.ReplyKeyboardMarkup:
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
     btn1 = types.KeyboardButton("МЕН ЖӨНҮНДӨ")
     btn2 = types.KeyboardButton("НАКЫЛ КЕП")
     btn3 = types.KeyboardButton("Мактоо")
     btn4 = types.KeyboardButton("Окуйм")
+    btn5 = types.KeyboardButton("ОЙУН")
     markup.add(btn1, btn2)
     markup.add(btn3, btn4)
+    markup.add(btn5)
     return markup
 
-def nakyl_kep_menu():
+
+def nakyl_kep_menu() -> types.ReplyKeyboardMarkup:
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
     btn1 = types.KeyboardButton("Билим макал")
     btn2 = types.KeyboardButton("Накыл сөз")
@@ -117,22 +128,47 @@ def nakyl_kep_menu():
     markup.add(btn3)
     return markup
 
-@bot.message_handler(commands=['start'])
-def send_welcome(message):
-    user_name = message.from_user.first_name
-    welcome_text = (
+
+def oyun_menu() -> types.ReplyKeyboardMarkup:
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    btn1 = types.KeyboardButton("Таш")
+    btn2 = types.KeyboardButton("Кайчы")
+    btn3 = types.KeyboardButton("Кагаз")
+    btn4 = types.KeyboardButton("АРТКА")
+    markup.add(btn1, btn2, btn3)
+    markup.add(btn4)
+    return markup
+
+
+def decide_rps(user_choice: str, bot_choice: str) -> str:
+    if user_choice == bot_choice:
+        return "🤝 Тең чыктык!"
+    if (
+        (user_choice == "Таш" and bot_choice == "Кайчы")
+        or (user_choice == "Кайчы" and bot_choice == "Кагаз")
+        or (user_choice == "Кагаз" and bot_choice == "Таш")
+    ):
+        return "🎉 Сен уттуң! Азаматсың!"
+    return "🤖 Бул жолу бот утту, дагы бир жолу байкап көр!"
+
+
+@bot.message_handler(commands=["start"])
+def send_welcome(message: types.Message) -> None:
+    user_name: str = message.from_user.first_name
+    welcome_text: str = (
         f"Салам, {user_name}! 👋\n"
         f"Ботко кош келиңиз. Төмөнкү менюдан бөлүм тандаңыз:"
     )
     bot.send_message(message.chat.id, welcome_text, reply_markup=main_menu())
 
-@bot.message_handler(content_types=['text'])
-def handle_text(message):
-    chat_id = message.chat.id
-    text = message.text
+
+@bot.message_handler(content_types=["text"])
+def handle_text(message: types.Message) -> None:
+    chat_id: int = message.chat.id
+    text: str = message.text
 
     if text == "МЕН ЖӨНҮНДӨ":
-        about_text = (
+        about_text: str = (
             "🤖 **Мен жөнүндө маалымат:**\n\n"
             "Мен билим, китеп макалдарын жана жашоо-турмуш тууралуу "
             "накыл сөздөрдү кезеги менен сунуштаган Telegram ботмун.\n\n"
@@ -140,11 +176,13 @@ def handle_text(message):
             "• **Билим макал** — билим жана окуу жөнүндө 15 макалды кезеги менен чыгарам.\n"
             "• **Накыл сөз** — улуу инсандардын жана жашоо-турмуштун 15 накыл сөзүн сунуштайм.\n"
             "• **Мактоо** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
-            "• **Окуйм** — таасирдүү окуяны окуп берем.\n\n"
+            "• **Окуйм** — таасирдүү окуяны окуп берем.\n"
+            "• **ОЙУН** — таш, кайчы, кагаз оюнун ойнойбуз.\n\n"
             "🧭 **Кантип пайдалануу керек?**\n"
             "1. Төмөнкү баскычтардан **«НАКЫЛ КЕП»** бөлүмүн басып, **«Билим макал»** же **«Накыл сөз»** баскычын тандаңыз — ар басканда кийинки сөз чыгат.\n"
             "2. Башкы менюга кайтуу үчүн **«АРТКА»** баскычын басыңыз.\n"
-            "3. Мактоо сөз алуу үчүн башкы менюдан **«Мактоо»**, ал эми окуя окуу үчүн **«Окуйм»** баскычын басыңыз.\n\n"
+            "3. Мактоо сөз алуу үчүн башкы менюдан **«Мактоо»**, ал эми окуя окуу үчүн **«Окуйм»** баскычын басыңыз.\n"
+            "4. Оюн ойноо үчүн башкы менюдан **«ОЙУН»** баскычын басыңыз.\n\n"
             "Билим бот кызматыңызда 😇"
         )
         bot.send_message(chat_id, about_text, parse_mode="Markdown", reply_markup=main_menu())
@@ -153,15 +191,33 @@ def handle_text(message):
         bot.send_message(
             chat_id,
             "Кайсы бөлүмдөгү сөздөрдү окугуңуз келет? Тандаңыз:",
-            reply_markup=nakyl_kep_menu()
+            reply_markup=nakyl_kep_menu(),
         )
 
-    elif text == "Мактоо":
-        idx = user_maktoo_index.get(chat_id, 0)
-        total = len(MAKTOO_SOZDER)
-        item = MAKTOO_SOZDER[idx]
+    elif text == "ОЙУН":
+        bot.send_message(
+            chat_id,
+            "🎮 **Таш, кайчы, кагаз** оюнуна кош келиңиз!\nТандоо жасаңыз:",
+            parse_mode="Markdown",
+            reply_markup=oyun_menu(),
+        )
 
-        reply = f"🌟 **Мактоо ({idx + 1}/{total}):**\n\n{item}"
+    elif text in GAME_CHOICES:
+        bot_choice: str = random.choice(GAME_CHOICES)
+        outcome: str = decide_rps(text, bot_choice)
+        game_reply: str = (
+            f"Сенин тандооң: **{text}**\n"
+            f"Боттун тандоосу: **{bot_choice}**\n\n"
+            f"{outcome}"
+        )
+        bot.send_message(chat_id, game_reply, parse_mode="Markdown", reply_markup=oyun_menu())
+
+    elif text == "Мактоо":
+        idx: int = user_maktoo_index.get(chat_id, 0)
+        total: int = len(MAKTOO_SOZDER)
+        item: str = MAKTOO_SOZDER[idx]
+
+        reply: str = f"🌟 **Мактоо ({idx + 1}/{total}):**\n\n{item}"
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=main_menu())
         user_maktoo_index[chat_id] = (idx + 1) % total
 
@@ -169,20 +225,20 @@ def handle_text(message):
         bot.send_message(chat_id, OKUIA_OKUIASY, parse_mode="Markdown", reply_markup=main_menu())
 
     elif text == "Билим макал":
-        idx = user_bilim_index.get(chat_id, 0)
-        total = len(BILIM_MAKALDAR)
-        item = BILIM_MAKALDAR[idx]
+        idx: int = user_bilim_index.get(chat_id, 0)
+        total: int = len(BILIM_MAKALDAR)
+        item: str = BILIM_MAKALDAR[idx]
 
-        reply = f"📚 **Билим макал ({idx + 1}/{total}):**\n\n{item}"
+        reply: str = f"📚 **Билим макал ({idx + 1}/{total}):**\n\n{item}"
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=nakyl_kep_menu())
         user_bilim_index[chat_id] = (idx + 1) % total
 
     elif text == "Накыл сөз":
-        idx = user_turmush_index.get(chat_id, 0)
-        total = len(TURMUSH_NAKYL_SOZDER)
-        item = TURMUSH_NAKYL_SOZDER[idx]
+        idx: int = user_turmush_index.get(chat_id, 0)
+        total: int = len(TURMUSH_NAKYL_SOZDER)
+        item: str = TURMUSH_NAKYL_SOZDER[idx]
 
-        reply = f"🌿 **Накыл сөз ({idx + 1}/{total}):**\n\n{item}"
+        reply: str = f"🌿 **Накыл сөз ({idx + 1}/{total}):**\n\n{item}"
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=nakyl_kep_menu())
         user_turmush_index[chat_id] = (idx + 1) % total
 
@@ -193,8 +249,9 @@ def handle_text(message):
         bot.send_message(
             chat_id,
             "Сураныч, менюдагы баскычтардын бирин тандаңыз:",
-            reply_markup=main_menu()
+            reply_markup=main_menu(),
         )
+
 
 if __name__ == "__main__":
     threading.Thread(target=run_web, daemon=True).start()
