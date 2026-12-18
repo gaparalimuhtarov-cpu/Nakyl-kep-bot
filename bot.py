@@ -1,12 +1,15 @@
 import os
 import random
 import threading
-from typing import Dict
+from typing import Dict, Set
 from flask import Flask
 import telebot
 from telebot import types
 
 TOKEN: str = os.environ.get("BOT_TOKEN", "9120155639:AAHpdbplHCkYCg8uU86UL8yo3C9uxjUuLCA")
+ADMIN_ID_RAW: str = os.environ.get("ADMIN_ID", "").strip()
+ADMIN_ID: int | None = int(ADMIN_ID_RAW) if ADMIN_ID_RAW.isdigit() else None
+
 bot: telebot.TeleBot = telebot.TeleBot(TOKEN)
 
 app: Flask = Flask(__name__)
@@ -125,6 +128,7 @@ GAME_CHOICES: list[str] = ["Таш", "Кайчы", "Кагаз"]
 user_bilim_index: Dict[int, int] = {}
 user_turmush_index: Dict[int, int] = {}
 user_maktoo_index: Dict[int, int] = {}
+waiting_feedback_users: Set[int] = set()
 
 
 def main_menu() -> types.ReplyKeyboardMarkup:
@@ -135,9 +139,11 @@ def main_menu() -> types.ReplyKeyboardMarkup:
     btn4 = types.KeyboardButton("Окуйм")
     btn5 = types.KeyboardButton("ОЙУН")
     btn6 = types.KeyboardButton("ТАРМАК")
+    btn7 = types.KeyboardButton("ПИКИР")
     markup.add(btn1, btn2)
     markup.add(btn3, btn4)
     markup.add(btn5, btn6)
+    markup.add(btn7)
     return markup
 
 
@@ -162,6 +168,13 @@ def oyun_menu() -> types.ReplyKeyboardMarkup:
     return markup
 
 
+def feedback_menu() -> types.ReplyKeyboardMarkup:
+    markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
+    btn1 = types.KeyboardButton("АРТКА")
+    markup.add(btn1)
+    return markup
+
+
 def decide_rps(user_choice: str, bot_choice: str) -> str:
     if user_choice == bot_choice:
         return "🤝 Тең чыктык!"
@@ -176,6 +189,7 @@ def decide_rps(user_choice: str, bot_choice: str) -> str:
 
 @bot.message_handler(commands=["start"])
 def send_welcome(message: types.Message) -> None:
+    waiting_feedback_users.discard(message.chat.id)
     user_name: str = message.from_user.first_name
     welcome_text: str = (
         f"Салам, {user_name}! 👋\n"
@@ -189,6 +203,47 @@ def handle_text(message: types.Message) -> None:
     chat_id: int = message.chat.id
     text: str = message.text
 
+    if text == "АРТКА":
+        waiting_feedback_users.discard(chat_id)
+        bot.send_message(chat_id, "Башкы менюга кайттыңыз:", reply_markup=main_menu())
+        return
+
+    if chat_id in waiting_feedback_users:
+        waiting_feedback_users.discard(chat_id)
+        user = message.from_user
+        username_str = f"@{user.username}" if user and user.username else "жок"
+        full_name = f"{user.first_name or ''} {user.last_name or ''}".strip() if user else "Белгисиз"
+        user_id = user.id if user else chat_id
+
+        if ADMIN_ID is not None:
+            admin_msg = (
+                "📩 Жаңы пикир / сунуш!\n\n"
+                f"Колдонуучу: {full_name}\n"
+                f"Username: {username_str}\n"
+                f"ID: {user_id}\n\n"
+                f"Текст:\n{text}"
+            )
+            try:
+                bot.send_message(ADMIN_ID, admin_msg)
+                bot.send_message(
+                    chat_id,
+                    "Рахмат! Пикириңиз ийгиликтүү жөнөтүлдү. 🙌",
+                    reply_markup=main_menu(),
+                )
+            except Exception:
+                bot.send_message(
+                    chat_id,
+                    "Кечиресиз, пикирди жөнөтүүдө ката кетти. Кийинчерээк кайра байкап көрүңүз.",
+                    reply_markup=main_menu(),
+                )
+        else:
+            bot.send_message(
+                chat_id,
+                "Пикир кабыл алуу азырынча жөндөлө элек (ADMIN_ID коюлган эмес).",
+                reply_markup=main_menu(),
+            )
+        return
+
     if text == "МЕН ЖӨНҮНДӨ":
         about_text: str = (
             "🤖 **Мен жөнүндө маалымат:**\n\n"
@@ -200,15 +255,26 @@ def handle_text(message: types.Message) -> None:
             "• **Мактоо** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
             "• **Окуйм** — таасирдүү окуяны окуп берем.\n"
             "• **ОЙУН** — таш, кайчы, кагаз оюнун ойнойбуз.\n"
-            "• **ТАРМАК** — Билим KG сайты, тиркемеси жана билимди текшерүү тест тиркемеси тууралуу маалымат берем.\n\n"
+            "• **ТАРМАК** — Билим KG сайты, тиркемеси жана билимди текшерүү тест тиркемеси тууралуу маалымат берем.\n"
+            "• **ПИКИР** — ботту жаңыртууга өз сунушуңузду же пикириңизди жөнөтө аласыз.\n\n"
             "🧭 **Кантип пайдалануу керек?**\n"
             "1. Төмөнкү баскычтардан **«НАКЫЛ КЕП»** бөлүмүн басып, **«Билим макал»** же **«Накыл сөз»** баскычын тандаңыз — ар басканда кийинки сөз чыгат.\n"
             "2. Башкы менюга кайтуу үчүн **«АРТКА»** баскычын басыңыз.\n"
             "3. Мактоо сөз алуу үчүн башкы менюдан **«Мактоо»**, ал эми окуя окуу үчүн **«Окуйм»** баскычын басыңыз.\n"
-            "4. Оюн ойноо үчүн башкы менюдан **«ОЙУН»**, ал эми сайт менен тиркемелерди табуу үчүн **«ТАРМАК»** баскычын басыңыз.\n\n"
+            "4. Оюн ойноо үчүн башкы менюдан **«ОЙУН»**, сайттар үчүн **«ТАРМАК»**, ал эми сунуш калтыруу үчүн **«ПИКИР»** баскычын басыңыз.\n\n"
             "Билим бот кызматыңызда 😇"
         )
         bot.send_message(chat_id, about_text, parse_mode="Markdown", reply_markup=main_menu())
+
+    elif text == "ПИКИР":
+        waiting_feedback_users.add(chat_id)
+        bot.send_message(
+            chat_id,
+            "✍️ Ботту жаңыртуу боюнча пикириңизди же идеяңызды жазыңыз.\n"
+            "Баш тартуу үчүн **«АРТКА»** баскычын басыңыз.",
+            parse_mode="Markdown",
+            reply_markup=feedback_menu(),
+        )
 
     elif text == "ТАРМАК":
         bot.send_message(chat_id, TARMAK_TEXT, parse_mode="Markdown", reply_markup=main_menu())
@@ -267,9 +333,6 @@ def handle_text(message: types.Message) -> None:
         reply: str = f"🌿 **Накыл сөз ({idx + 1}/{total}):**\n\n{item}"
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=nakyl_kep_menu())
         user_turmush_index[chat_id] = (idx + 1) % total
-
-    elif text == "АРТКА":
-        bot.send_message(chat_id, "Башкы менюга кайттыңыз:", reply_markup=main_menu())
 
     else:
         bot.send_message(
