@@ -6,7 +6,7 @@ from flask import Flask
 import telebot
 from telebot import types
 
-TOKEN: str = os.environ.get("BOT_TOKEN", "9120155639:AAHpdbplHCkYCg8uU86UL8yo3C9uxjUuLCA")
+TOKEN: str = os.environ.get("BOT_TOKEN", "")
 ADMIN_ID_RAW: str = os.environ.get("ADMIN_ID", "").strip()
 ADMIN_ID: int | None = int(ADMIN_ID_RAW) if ADMIN_ID_RAW.isdigit() else None
 
