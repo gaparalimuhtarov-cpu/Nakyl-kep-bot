@@ -278,6 +278,7 @@ def handle_text(message: types.Message) -> None:
             "📌 **Эмнелерди айтып берем?**\n"
             "• **БИЛИМ МАКАЛ** — билим жана окуу жөнүндө 20 макалды кезеги менен чыгарам.\n"
             "• **НАКЫЛ СӨЗ** — белгилүү инсандардын 20 накыл сөзүн сунуштайм.\n"
+            "• **ЗАКОНДОР** — жашоого тиешелүү 20 законду кезеги менен берем.\n"
             "• **МАКТОО** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
             "• **ОКУЙМ** — таасирдүү окуяны окуп берем.\n"
             "• **ОЮН** — таш, кайчы, кагаз оюнун ойнойбуз.\n"
@@ -365,8 +366,8 @@ def handle_text(message: types.Message) -> None:
         total: int = len(ZAKONDOR)
         item: str = ZAKONDOR[idx]
 
-        reply: str = f"⚖️ **Закон ({idx + 1}/{total}):**\n\n{item}"
-        bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=nakyl_kep_menu())
+        reply: str = f"⚖️ Закон ({idx + 1}/{total}):\n\n{item}"
+        bot.send_message(chat_id, reply, reply_markup=nakyl_kep_menu())
         user_zakon_index[chat_id] = (idx + 1) % total
 
     else:
