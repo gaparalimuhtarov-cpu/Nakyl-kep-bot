@@ -123,7 +123,7 @@ TARMAK_TEXT: str = (
     "Билимди текшерүү (Тест тиркемеси): https://play.google.com/store/apps/details?id=kg.bilim.sayakatchysy"
 )
 
-GAME_CHOICES: list[str] = ["Таш", "Кайчы", "Кагаз"]
+GAME_CHOICES: list[str] = ["ТАШ", "КАЙЧЫ", "КАГАЗ"]
 
 user_bilim_index: Dict[int, int] = {}
 user_turmush_index: Dict[int, int] = {}
@@ -135,9 +135,9 @@ def main_menu() -> types.ReplyKeyboardMarkup:
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
     btn1 = types.KeyboardButton("МЕН ЖӨНҮНДӨ")
     btn2 = types.KeyboardButton("НАКЫЛ КЕП")
-    btn3 = types.KeyboardButton("Мактоо")
-    btn4 = types.KeyboardButton("Окуйм")
-    btn5 = types.KeyboardButton("Оюн")
+    btn3 = types.KeyboardButton("МАКТОО")
+    btn4 = types.KeyboardButton("ОКУЙМ")
+    btn5 = types.KeyboardButton("ОЮН")
     btn6 = types.KeyboardButton("ТАРМАК")
     btn7 = types.KeyboardButton("ПИКИР")
     markup.add(btn1, btn2)
@@ -149,8 +149,8 @@ def main_menu() -> types.ReplyKeyboardMarkup:
 
 def nakyl_kep_menu() -> types.ReplyKeyboardMarkup:
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    btn1 = types.KeyboardButton("Билим макал")
-    btn2 = types.KeyboardButton("Накыл сөз")
+    btn1 = types.KeyboardButton("БИЛИМ МАКАЛ")
+    btn2 = types.KeyboardButton("НАКЫЛ СӨЗ")
     btn3 = types.KeyboardButton("АРТКА")
     markup.add(btn1, btn2)
     markup.add(btn3)
@@ -159,9 +159,9 @@ def nakyl_kep_menu() -> types.ReplyKeyboardMarkup:
 
 def oyun_menu() -> types.ReplyKeyboardMarkup:
     markup = types.ReplyKeyboardMarkup(resize_keyboard=True)
-    btn1 = types.KeyboardButton("Таш")
-    btn2 = types.KeyboardButton("Кайчы")
-    btn3 = types.KeyboardButton("Кагаз")
+    btn1 = types.KeyboardButton("ТАШ")
+    btn2 = types.KeyboardButton("КАЙЧЫ")
+    btn3 = types.KeyboardButton("КАГАЗ")
     btn4 = types.KeyboardButton("АРТКА")
     markup.add(btn1, btn2, btn3)
     markup.add(btn4)
@@ -179,9 +179,9 @@ def decide_rps(user_choice: str, bot_choice: str) -> str:
     if user_choice == bot_choice:
         return "🤝 Тең чыктык!"
     if (
-        (user_choice == "Таш" and bot_choice == "Кайчы")
-        or (user_choice == "Кайчы" and bot_choice == "Кагаз")
-        or (user_choice == "Кагаз" and bot_choice == "Таш")
+        (user_choice == "ТАШ" and bot_choice == "КАЙЧЫ")
+        or (user_choice == "КАЙЧЫ" and bot_choice == "КАГАЗ")
+        or (user_choice == "КАГАЗ" and bot_choice == "ТАШ")
     ):
         return "🎉 Сен уттуң! Азаматсың!"
     return "🤖 Бул жолу бот утту, дагы бир жолу байкап көр!"
@@ -250,18 +250,18 @@ def handle_text(message: types.Message) -> None:
             "Мен билим, китеп макалдарын жана жашоо-турмуш тууралуу "
             "накыл сөздөрдү кезеги менен сунуштаган Telegram ботмун.\n\n"
             "📌 **Эмнелерди айтып берем?**\n"
-            "• **Билим макал** — билим жана окуу жөнүндө 20 макалды кезеги менен чыгарам.\n"
-            "• **Накыл сөз** — белгилүү инсандардын 20 накыл сөзүн сунуштайм.\n"
-            "• **Мактоо** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
-            "• **Окуйм** — таасирдүү окуяны окуп берем.\n"
-            "• **Оюн** — таш, кайчы, кагаз оюнун ойнойбуз.\n"
+            "• **БИЛИМ МАКАЛ** — билим жана окуу жөнүндө 20 макалды кезеги менен чыгарам.\n"
+            "• **НАКЫЛ СӨЗ** — белгилүү инсандардын 20 накыл сөзүн сунуштайм.\n"
+            "• **МАКТОО** — сага дем-күч берген 5 түрдүү мактоо сөздү кезектештирип айтам.\n"
+            "• **ОКУЙМ** — таасирдүү окуяны окуп берем.\n"
+            "• **ОЮН** — таш, кайчы, кагаз оюнун ойнойбуз.\n"
             "• **ТАРМАК** — Билим KG сайты, тиркемеси жана билимди текшерүү тест тиркемеси тууралуу маалымат берем.\n"
             "• **ПИКИР** — ботту жаңыртууга өз сунушуңузду же пикириңизди жөнөтө аласыз.\n\n"
             "🧭 **Кантип пайдалануу керек?**\n"
-            "1. Төмөнкү баскычтардан **«НАКЫЛ КЕП»** бөлүмүн басып, **«Билим макал»** же **«Накыл сөз»** баскычын тандаңыз — ар басканда кийинки сөз чыгат.\n"
+            "1. Төмөнкү баскычтардан **«НАКЫЛ КЕП»** бөлүмүн басып, **«БИЛИМ МАКАЛ»** же **«НАКЫЛ СӨЗ»** баскычын тандаңыз — ар басканда кийинки сөз чыгат.\n"
             "2. Башкы менюга кайтуу үчүн **«АРТКА»** баскычын басыңыз.\n"
-            "3. Мактоо сөз алуу үчүн башкы менюдан **«Мактоо»**, ал эми окуя окуу үчүн **«Окуйм»** баскычын басыңыз.\n"
-            "4. Оюн ойноо үчүн башкы менюдан **«Оюн»**, сайттар үчүн **«ТАРМАК»**, ал эми сунуш калтыруу үчүн **«ПИКИР»** баскычын басыңыз.\n\n"
+            "3. Мактоо сөз алуу үчүн башкы менюдан **«МАКТОО»**, ал эми окуя окуу үчүн **«ОКУЙМ»** баскычын басыңыз.\n"
+            "4. Оюн ойноо үчүн башкы менюдан **«ОЮН»**, сайттар үчүн **«ТАРМАК»**, ал эми сунуш калтыруу үчүн **«ПИКИР»** баскычын басыңыз.\n\n"
             "Билим бот кызматыңызда 😇"
         )
         bot.send_message(chat_id, about_text, parse_mode="Markdown", reply_markup=main_menu())
@@ -286,7 +286,7 @@ def handle_text(message: types.Message) -> None:
             reply_markup=nakyl_kep_menu(),
         )
 
-    elif text == "Оюн":
+    elif text == "ОЮН":
         bot.send_message(
             chat_id,
             "🎮 **Таш, кайчы, кагаз** оюнуна кош келиңиз!\nТандоо жасаңыз:",
@@ -304,7 +304,7 @@ def handle_text(message: types.Message) -> None:
         )
         bot.send_message(chat_id, game_reply, parse_mode="Markdown", reply_markup=oyun_menu())
 
-    elif text == "Мактоо":
+    elif text == "МАКТОО":
         idx: int = user_maktoo_index.get(chat_id, 0)
         total: int = len(MAKTOO_SOZDER)
         item: str = MAKTOO_SOZDER[idx]
@@ -313,10 +313,10 @@ def handle_text(message: types.Message) -> None:
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=main_menu())
         user_maktoo_index[chat_id] = (idx + 1) % total
 
-    elif text == "Окуйм":
+    elif text == "ОКУЙМ":
         bot.send_message(chat_id, OKUIA_OKUIASY, parse_mode="Markdown", reply_markup=main_menu())
 
-    elif text == "Билим макал":
+    elif text == "БИЛИМ МАКАЛ":
         idx: int = user_bilim_index.get(chat_id, 0)
         total: int = len(BILIM_MAKALDAR)
         item: str = BILIM_MAKALDAR[idx]
@@ -325,7 +325,7 @@ def handle_text(message: types.Message) -> None:
         bot.send_message(chat_id, reply, parse_mode="Markdown", reply_markup=nakyl_kep_menu())
         user_bilim_index[chat_id] = (idx + 1) % total
 
-    elif text == "Накыл сөз":
+    elif text == "НАКЫЛ СӨЗ":
         idx: int = user_turmush_index.get(chat_id, 0)
         total: int = len(TURMUSH_NAKYL_SOZDER)
         item: str = TURMUSH_NAKYL_SOZDER[idx]
